@@ -84,10 +84,10 @@
       min-height: 100vh;
     }
 
+    /* En-tête fixe au scroll : logo/actions et onglets en font partie,
+       les onglets restent donc visibles quand on défile vers le bas. */
     header {
       background: var(--color-bg);
-      border-bottom: 1px solid var(--color-border);
-      padding: var(--spacing-4) var(--spacing-6);
       position: sticky;
       top: 0;
       z-index: 100;
@@ -96,6 +96,7 @@
     .header-content {
       max-width: 1400px;
       margin: 0 auto;
+      padding: var(--spacing-4) var(--spacing-6);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -187,11 +188,18 @@
 
     .tabs {
       display: flex;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 var(--spacing-6);
       background: var(--color-bg);
       border-bottom: 1px solid var(--color-border);
       overflow-x: auto;
       scrollbar-width: thin;
     }
+
+    /* Ancres / scrollIntoView : ne pas passer sous l'en-tête sticky. */
+    html { scroll-padding-top: 9rem; }
 
     .tab {
       padding: var(--spacing-3) var(--spacing-5);
@@ -476,6 +484,18 @@
           </button>
         </div>
       </div>
+      <nav class="tabs" role="tablist" id="tabs">
+        <button class="tab active" role="tab" data-tab="profil" aria-selected="true">Profil</button>
+        <button class="tab" role="tab" data-tab="revenus-ch" aria-selected="false">Revenus CH</button>
+        <button class="tab" role="tab" data-tab="revenus-fr" aria-selected="false">Revenus FR</button>
+        <button class="tab" role="tab" data-tab="vehicule" aria-selected="false">Véhicule</button>
+        <button class="tab" role="tab" data-tab="credits" aria-selected="false">Crédits</button>
+        <button class="tab" role="tab" data-tab="travaux" aria-selected="false">Travaux</button>
+        <button class="tab" role="tab" data-tab="deductions-ch" aria-selected="false">Déductions CH</button>
+        <button class="tab" role="tab" data-tab="deductions-fr" aria-selected="false">Déductions FR</button>
+        <button class="tab" role="tab" data-tab="patrimoine" aria-selected="false">Patrimoine</button>
+        <button class="tab" role="tab" data-tab="import" aria-selected="false">Import/Export</button>
+      </nav>
     </header>
     <div role="note" style="margin:12px 0;padding:12px 16px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-primary-light);font-size:0.875rem;">
       <strong>Version publique sans données personnelles.</strong>
@@ -484,19 +504,6 @@
       Vos paramètres sont conservés dans ce navigateur (localStorage) ; utilisez « Exporter mon fichier »
       pour télécharger un JSON réimportable dans votre application locale.
     </div>
-
-    <nav class="tabs" role="tablist" id="tabs">
-      <button class="tab active" role="tab" data-tab="profil" aria-selected="true">Profil</button>
-      <button class="tab" role="tab" data-tab="revenus-ch" aria-selected="false">Revenus CH</button>
-      <button class="tab" role="tab" data-tab="revenus-fr" aria-selected="false">Revenus FR</button>
-      <button class="tab" role="tab" data-tab="vehicule" aria-selected="false">Véhicule</button>
-      <button class="tab" role="tab" data-tab="credits" aria-selected="false">Crédits</button>
-      <button class="tab" role="tab" data-tab="travaux" aria-selected="false">Travaux</button>
-      <button class="tab" role="tab" data-tab="deductions-ch" aria-selected="false">Déductions CH</button>
-      <button class="tab" role="tab" data-tab="deductions-fr" aria-selected="false">Déductions FR</button>
-      <button class="tab" role="tab" data-tab="patrimoine" aria-selected="false">Patrimoine</button>
-      <button class="tab" role="tab" data-tab="import" aria-selected="false">Import/Export</button>
-    </nav>
 
     <main class="main" id="main">
       <!-- PANEL: PROFIL -->
@@ -1517,7 +1524,7 @@
           <button type="button" class="btn btn-primary" id="btn-add-patrimoine">Ajouter du patrimoine</button>
         </div>
         <div class="card" id="patrimoine-form-card" style="display:none; margin-bottom: var(--spacing-4);">
-          <div class="card-title">Ajouter du patrimoine</div>
+          <div class="card-title" id="patrimoine-form-title">Ajouter du patrimoine</div>
           <div class="field">
             <label class="field-label" for="patrimoine-form-type">Type</label>
             <select class="field-input" id="patrimoine-form-type">
@@ -2933,7 +2940,8 @@
     }
 
     // Ajout / modification / suppression de lignes patrimoine.
-    // Mêmes règles de validation que ajouterAuPatrimoine (src/calculators/patrimoine.js).
+    // Mêmes champs et règles de validation que ajouterAuPatrimoine /
+    // modifierDansPatrimoine (src/calculators/patrimoine.js).
     // Persistance : localStorage du navigateur (version statique, aucun serveur).
     function patrimoineState() {
       if (!state.patrimoine || typeof state.patrimoine !== 'object') state.patrimoine = {};
@@ -2949,11 +2957,20 @@
       if (message) showToast(message, 'success');
     }
 
+    // null = création ; { type: 'actif'|'dette', index } = modification de
+    // cette ligne, dans le même formulaire qu'à la création.
+    let patrimoineEditing = null;
+    const CATEGORIES_PATRIMOINE_UI = ['immobilier', 'financier', 'liquidites', 'biens_divers', 'crypto'];
+
     function togglePatrimoineForm(show) {
       const card = document.getElementById('patrimoine-form-card');
       if (!card) return;
+      if (!show) patrimoineEditing = null;
       card.style.display = show ? 'block' : 'none';
-      if (show) document.getElementById('patrimoine-form-label')?.focus();
+      if (show) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('patrimoine-form-label')?.focus();
+      }
     }
 
     function syncPatrimoineFormType() {
@@ -2962,6 +2979,53 @@
       document.getElementById('patrimoine-form-dette-fields').style.display = isDette ? 'block' : 'none';
       document.getElementById('patrimoine-form-montant-label').textContent =
         isDette ? 'Capital restant (EUR)' : 'Montant (EUR)';
+    }
+
+    function resetPatrimoineForm() {
+      for (const id of ['patrimoine-form-label', 'patrimoine-form-montant', 'patrimoine-form-mensualite', 'patrimoine-form-taux', 'patrimoine-form-duree']) {
+        document.getElementById(id).value = '';
+      }
+      document.getElementById('patrimoine-form-type').value = 'actif';
+      document.getElementById('patrimoine-form-categorie').value = 'immobilier';
+      const errorEl = document.getElementById('patrimoine-form-error');
+      errorEl.textContent = '';
+      errorEl.style.display = 'none';
+      syncPatrimoineFormType();
+    }
+
+    function openPatrimoineFormAdd() {
+      patrimoineEditing = null;
+      resetPatrimoineForm();
+      document.getElementById('patrimoine-form-title').textContent = 'Ajouter du patrimoine';
+      document.getElementById('btn-patrimoine-form-submit').textContent = 'Ajouter';
+      togglePatrimoineForm(true);
+    }
+
+    // Modification : même formulaire et mêmes possibilités qu'à la création
+    // (type, catégorie, libellé, montant ; mensualité, taux et durée pour une
+    // dette), pré-rempli avec la ligne existante.
+    function openPatrimoineFormEdit(type, index, item) {
+      patrimoineEditing = { type, index };
+      resetPatrimoineForm();
+      document.getElementById('patrimoine-form-title').textContent = 'Modifier le patrimoine';
+      document.getElementById('btn-patrimoine-form-submit').textContent = 'Enregistrer';
+      document.getElementById('patrimoine-form-type').value = type;
+      document.getElementById('patrimoine-form-label').value = item.label || '';
+      if (type === 'actif') {
+        // Catégorie inconnue du formulaire : laisser vide, la validation
+        // demandera d'en choisir une plutôt que de la changer en silence.
+        document.getElementById('patrimoine-form-categorie').value =
+          CATEGORIES_PATRIMOINE_UI.includes(item.categorie) ? item.categorie : '';
+        document.getElementById('patrimoine-form-montant').value = item.montantEur ?? '';
+      } else {
+        document.getElementById('patrimoine-form-montant').value = item.capitalRestantEur ?? '';
+        document.getElementById('patrimoine-form-mensualite').value = item.mensualiteEur ?? '';
+        document.getElementById('patrimoine-form-taux').value =
+          item.taux != null ? Number((item.taux * 100).toFixed(4)) : '';
+        document.getElementById('patrimoine-form-duree').value = item.dureeRestante || '';
+      }
+      syncPatrimoineFormType();
+      togglePatrimoineForm(true);
     }
 
     function submitPatrimoineForm() {
@@ -2976,36 +3040,63 @@
       if (montantRaw === '' || !Number.isFinite(montant) || montant < 0) {
         return fail('Montant numérique positif ou nul requis.');
       }
-      const pat = patrimoineState();
+      // Construire et valider entièrement la ligne avant toute mutation,
+      // pour qu'une saisie invalide ne modifie pas la ligne en cours d'édition.
+      let ligne;
       if (type === 'actif') {
-        pat.actifs.push({
-          categorie: document.getElementById('patrimoine-form-categorie').value,
-          label,
-          montantEur: montant,
-        });
+        const categorie = document.getElementById('patrimoine-form-categorie').value;
+        if (!CATEGORIES_PATRIMOINE_UI.includes(categorie)) {
+          return fail('Catégorie requise.');
+        }
+        ligne = { categorie, label, montantEur: montant };
       } else {
-        const dette = { label, capitalRestantEur: montant };
+        ligne = { label, capitalRestantEur: montant };
         const mensualiteRaw = document.getElementById('patrimoine-form-mensualite').value;
         const tauxRaw = document.getElementById('patrimoine-form-taux').value;
         const duree = document.getElementById('patrimoine-form-duree').value.trim();
         if (mensualiteRaw !== '') {
           const mensualite = Number(mensualiteRaw);
           if (!Number.isFinite(mensualite) || mensualite < 0) return fail('Mensualité invalide.');
-          dette.mensualiteEur = mensualite;
+          ligne.mensualiteEur = mensualite;
         }
         if (tauxRaw !== '') {
           const tauxPct = Number(tauxRaw);
           if (!Number.isFinite(tauxPct) || tauxPct < 0) return fail('Taux invalide.');
-          dette.taux = tauxPct / 100;
+          ligne.taux = tauxPct / 100;
         }
-        if (duree) dette.dureeRestante = duree;
-        pat.dettes.push(dette);
+        if (duree) ligne.dureeRestante = duree;
       }
-      for (const id of ['patrimoine-form-label', 'patrimoine-form-montant', 'patrimoine-form-mensualite', 'patrimoine-form-taux', 'patrimoine-form-duree']) {
-        document.getElementById(id).value = '';
+      const pat = patrimoineState();
+      const editing = patrimoineEditing;
+      let message;
+      if (!editing) {
+        if (type === 'actif') pat.actifs.push(ligne);
+        else pat.dettes.push(ligne);
+        message = type === 'actif' ? 'Actif ajouté au patrimoine' : 'Dette ajoutée au patrimoine';
+      } else if (editing.type === type) {
+        const list = type === 'actif' ? pat.actifs : pat.dettes;
+        if (!list[editing.index]) return fail('Ligne introuvable, modification annulée.');
+        const fusion = { ...list[editing.index], ...ligne };
+        if (type === 'dette') {
+          // Optionnels vidés dans le formulaire = champs effacés.
+          for (const champ of ['mensualiteEur', 'taux', 'dureeRestante']) {
+            if (!(champ in ligne)) delete fusion[champ];
+          }
+        }
+        list[editing.index] = fusion;
+        message = 'Ligne patrimoine modifiée';
+      } else {
+        // Changement de type : déplacer la ligne d'une liste à l'autre.
+        const listOrigine = editing.type === 'actif' ? pat.actifs : pat.dettes;
+        if (!listOrigine[editing.index]) return fail('Ligne introuvable, modification annulée.');
+        listOrigine.splice(editing.index, 1);
+        if (type === 'actif') pat.actifs.push(ligne);
+        else pat.dettes.push(ligne);
+        message = 'Ligne patrimoine modifiée';
       }
+      resetPatrimoineForm();
       togglePatrimoineForm(false);
-      patrimoinePersist(type === 'actif' ? 'Actif ajouté au patrimoine' : 'Dette ajoutée au patrimoine');
+      patrimoinePersist(message);
     }
 
     function handlePatrimoineAction(action, index) {
@@ -3016,19 +3107,13 @@
       if (!item) return;
       if (action.startsWith('delete-')) {
         if (!confirm(`Supprimer « ${item.label || ''} » du patrimoine ?`)) return;
+        // Une suppression décale les index : fermer une édition en cours
+        // pour ne pas enregistrer ensuite sur la mauvaise ligne.
+        if (patrimoineEditing) togglePatrimoineForm(false);
         list.splice(index, 1);
         patrimoinePersist('Ligne supprimée du patrimoine');
       } else if (action.startsWith('edit-')) {
-        const champ = isActif ? 'montantEur' : 'capitalRestantEur';
-        const saisie = prompt(`Nouveau montant (EUR) pour « ${item.label || ''} » :`, item[champ] ?? 0);
-        if (saisie === null) return;
-        const montant = Number(String(saisie).replace(',', '.'));
-        if (saisie.trim() === '' || !Number.isFinite(montant) || montant < 0) {
-          showToast('Montant invalide', 'error');
-          return;
-        }
-        item[champ] = montant;
-        patrimoinePersist('Montant mis à jour');
+        openPatrimoineFormEdit(isActif ? 'actif' : 'dette', index, item);
       }
     }
 
@@ -3536,7 +3621,7 @@
       }
 
       // Buttons
-      document.getElementById('btn-add-patrimoine')?.addEventListener('click', () => togglePatrimoineForm(true));
+      document.getElementById('btn-add-patrimoine')?.addEventListener('click', openPatrimoineFormAdd);
       document.getElementById('btn-patrimoine-form-cancel')?.addEventListener('click', () => togglePatrimoineForm(false));
       document.getElementById('btn-patrimoine-form-submit')?.addEventListener('click', submitPatrimoineForm);
       document.getElementById('patrimoine-form-type')?.addEventListener('change', syncPatrimoineFormType);
@@ -3646,8 +3731,6 @@
         if (saved) params = deepMerge(DEFAULT_PARAMS, JSON.parse(saved));
       } catch (e) { console.warn('Lecture des paramètres locaux échouée:', e); }
       applyStateToUI(params || DEFAULT_PARAMS);
-      initDragDrop();
-      bindEvents();
     }
 
     // Start
