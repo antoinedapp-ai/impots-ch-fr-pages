@@ -1,0 +1,172 @@
+{
+  "meta": {
+    "version": "0.3.0",
+    "anneeDeclaration": 2027,
+    "anneeRevenus": 2026,
+    "deviseBase": "CHF",
+    "tauxChange": {
+      "CHF_EUR": 1.05
+    }
+  },
+  "profil": {
+    "situationFamiliale": "seul",
+    "nombreEnfants": 0,
+    "statut": "frontalier_quasi_resident",
+    "permis": "G",
+    "residencePrincipale": {
+      "ville": "",
+      "codePostal": "",
+      "pays": "FR"
+    },
+    "lieuTravail": {
+      "ville": "Genève",
+      "pays": "CH"
+    },
+    "joursOuvresParAn": 220,
+    "vehicule": {
+      "type": "thermique",
+      "kmAller": 0,
+      "kmAllerRetour": 0,
+      "joursTeletravailParAn": 0,
+      "joursOuvresParAn": 220,
+      "coutKm": 0.67,
+      "coutRepasChf": 15,
+      "forfaitVeloChf": 700
+    }
+  },
+  "revenus": {
+    "ch": {
+      "brutAnnuelChf": 0,
+      "impotALaSourceTaux": 0,
+      "cotisationsSocialesTaux": 0.125
+    },
+    "fr": {
+      "lmnp": {
+        "loyerMensuelEur": 0,
+        "chargesAnnuellesEur": 0,
+        "regime": "micro_bic",
+        "abattementTaux": 0.5
+      },
+      "salaires": [],
+      "autres": []
+    }
+  },
+  "creditsImmo": [
+    {
+      "id": "rp",
+      "label": "Résidence principale",
+      "type": "rp",
+      "capitalRestantEur": 0,
+      "interetsAnnuelsEur": 0,
+      "assuranceAnnuelleEur": 0,
+      "deductible": false
+    },
+    {
+      "id": "locatif",
+      "label": "Bien locatif (LMNP)",
+      "type": "locatif",
+      "capitalRestantEur": 0,
+      "interetsAnnuelsEur": 0,
+      "assuranceAnnuelleEur": 0,
+      "deductible": true
+    }
+  ],
+  "travaux2026": [
+    {
+      "id": "travaux_1",
+      "label": "Travaux (exemple)",
+      "montantEur": 0,
+      "annee": 2026,
+      "categorie": "amelioration",
+      "deductibleFr": true,
+      "deductibleCh": false
+    },
+    {
+      "id": "travaux_2",
+      "label": "Isolation (exemple)",
+      "montantEur": 0,
+      "annee": 2026,
+      "categorie": "isolation",
+      "deductibleFr": true,
+      "deductibleCh": false
+    }
+  ],
+  "deductionsForfaitaires": {
+    "ch": {
+      "fraisRepasChf": 0,
+      "fraisDeplacementChf": 0,
+      "autresFraisProChf": 0
+    },
+    "fr": {
+      "fraisReelsOptIn": false,
+      "csfFoyer": 1
+    }
+  },
+  "deductionsCH": {
+    "pilier3A": {
+      "montantAnnuelChf": 0,
+      "deductible": true
+    },
+    "assurancesMaladie": {
+      "primesAnnuellesChf": 0,
+      "franchiseChf": 0,
+      "quotePartChf": 0
+    },
+    "fraisProfessionnelsReels": {
+      "optIn": false,
+      "montantTotalChf": 0
+    },
+    "gardeEnfants": {
+      "montantAnnuelChf": 0
+    },
+    "dons": {
+      "montantAnnuelChf": 0
+    },
+    "interetsHypothecairesRP": {
+      "montantAnnuelChf": 0,
+      "deductible": false
+    },
+    "formationProfessionnelle": {
+      "montantAnnuelChf": 0
+    },
+    "doubleMenage": {
+      "montantAnnuelChf": 0
+    }
+  },
+  "deductionsFR": {
+    "abattement10Pourcent": {
+      "optIn": false
+    },
+    "fraisReelsSalaires": {
+      "montantTotalEur": 0
+    },
+    "pensionAlimentaire": {
+      "montantAnnuelEur": 0
+    },
+    "dons": {
+      "montantAnnuelEur": 0
+    },
+    "emploiDomicile": {
+      "montantAnnuelEur": 0
+    },
+    "gardeEnfants": {
+      "montantAnnuelEur": 0
+    },
+    "investissementLocatif": {
+      "type": "",
+      "montantInvestissementEur": 0,
+      "reductionTaux": 0
+    },
+    "interetsEmpruntRP": {
+      "montantAnnuelEur": 0,
+      "deductible": false
+    },
+    "csgDeductible": {
+      "auto": true
+    }
+  },
+  "patrimoine": {
+    "actifs": [],
+    "dettes": []
+  }
+}
