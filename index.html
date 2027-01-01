@@ -1658,6 +1658,7 @@
       deductionsCH: {
         pilier3A: { montantAnnuelChf: 0, deductible: true },
         assurancesMaladie: { primesAnnuellesChf: 0, franchiseChf: 0, quotePartChf: 0 },
+        mutuelleFrontaliere: { montantAnnuelChf: 0 },
         fraisProfessionnelsReels: { optIn: false, montantTotalChf: 0 },
         gardeEnfants: { montantAnnuelChf: 0 },
         dons: { montantAnnuelChf: 0 },
@@ -2643,6 +2644,7 @@
       const keys = path.split('.');
       let cur = obj;
       for (let i = 0; i < keys.length - 1; i++) {
+        if (!cur[keys[i]] || typeof cur[keys[i]] !== 'object') cur[keys[i]] = {};
         cur = cur[keys[i]];
       }
       cur[keys[keys.length - 1]] = value;
@@ -3730,7 +3732,15 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) params = deepMerge(DEFAULT_PARAMS, JSON.parse(saved));
       } catch (e) { console.warn('Lecture des paramètres locaux échouée:', e); }
-      applyStateToUI(params || DEFAULT_PARAMS);
+      try {
+        applyStateToUI(params || DEFAULT_PARAMS);
+      } catch (err) {
+        console.error('applyStateToUI a échoué:', err);
+      }
+      // Sans ces appels, aucun bouton ne répond (dont Modifier/Supprimer
+      // du patrimoine) : bindEvents attache tous les gestionnaires.
+      initDragDrop();
+      bindEvents();
     }
 
     // Start
