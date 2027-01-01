@@ -3745,7 +3745,15 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) params = deepMerge(DEFAULT_PARAMS, JSON.parse(saved));
       } catch (e) { console.warn('Lecture des paramètres locaux échouée:', e); }
-      applyStateToUI(params || DEFAULT_PARAMS);
+      try {
+        applyStateToUI(params || DEFAULT_PARAMS);
+      } catch (err) {
+        console.error('applyStateToUI failed:', err);
+      } finally {
+        // Garantir l'attachement des gestionnaires, même si l'affichage échoue
+        try { initDragDrop(); } catch (err) { console.error('initDragDrop failed:', err); }
+        try { bindEvents(); } catch (err) { console.error('bindEvents failed:', err); }
+      }
     }
 
     // Start
