@@ -1658,7 +1658,6 @@
       deductionsCH: {
         pilier3A: { montantAnnuelChf: 0, deductible: true },
         assurancesMaladie: { primesAnnuellesChf: 0, franchiseChf: 0, quotePartChf: 0 },
-        mutuelleFrontaliere: { montantAnnuelChf: 0 },
         fraisProfessionnelsReels: { optIn: false, montantTotalChf: 0 },
         gardeEnfants: { montantAnnuelChf: 0 },
         dons: { montantAnnuelChf: 0 },
@@ -2644,7 +2643,6 @@
       const keys = path.split('.');
       let cur = obj;
       for (let i = 0; i < keys.length - 1; i++) {
-        if (!cur[keys[i]] || typeof cur[keys[i]] !== 'object') cur[keys[i]] = {};
         cur = cur[keys[i]];
       }
       cur[keys[keys.length - 1]] = value;
@@ -3493,6 +3491,21 @@
       reader.onload = (e) => {
         try {
           const imported = JSON.parse(e.target.result);
+          // Format fichier annuel patrimoine-AAAA.json : sections fiscalite/revenus/patrimoine
+          if (imported.fiscalite) {
+            const f = imported.fiscalite;
+            imported.meta = imported.meta || f.meta;
+            imported.profil = imported.profil || f.profil;
+            imported.revenus = imported.revenus || f.revenus;
+            imported.creditsImmo = imported.creditsImmo || f.creditsImmo;
+            imported.deductionsForfaitaires = imported.deductionsForfaitaires || f.deductionsForfaitaires;
+            imported.deductionsCH = imported.deductionsCH || f.deductionsCH;
+            imported.deductionsFR = imported.deductionsFR || f.deductionsFR;
+            const trav = f.travaux || imported.travaux;
+            if (Array.isArray(trav)) imported.travaux2026 = trav.map(t => ({ id: t.id, label: t.label, montantEur: t.montantEur || 0, annee: t.annee || (t.date ? Number(String(t.date).slice(0,4)) : 2026), categorie: t.categorie || 'amelioration', deductibleFr: t.deductibleFr !== false, deductibleCh: !!t.deductibleCh }));
+          } else if (Array.isArray(imported.travaux) && !imported.travaux2026) {
+            imported.travaux2026 = imported.travaux.map(t => ({ id: t.id, label: t.label, montantEur: t.montantEur || 0, annee: t.annee || (t.date ? Number(String(t.date).slice(0,4)) : 2026), categorie: t.categorie || 'amelioration', deductibleFr: t.deductibleFr !== false, deductibleCh: !!t.deductibleCh }));
+          }
           // Merge with defaults to ensure all fields exist
           state = deepMerge(DEFAULT_PARAMS, imported);
           applyStateToUI(state);
@@ -3732,15 +3745,7 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) params = deepMerge(DEFAULT_PARAMS, JSON.parse(saved));
       } catch (e) { console.warn('Lecture des paramètres locaux échouée:', e); }
-      try {
-        applyStateToUI(params || DEFAULT_PARAMS);
-      } catch (err) {
-        console.error('applyStateToUI a échoué:', err);
-      }
-      // Sans ces appels, aucun bouton ne répond (dont Modifier/Supprimer
-      // du patrimoine) : bindEvents attache tous les gestionnaires.
-      initDragDrop();
-      bindEvents();
+      applyStateToUI(params || DEFAULT_PARAMS);
     }
 
     // Start
